@@ -1,0 +1,108 @@
+<Window x:Class="ImageBrowser.Windows.SimilarImagesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:ImageBrowser.Controls"
+        Title="相似图片查找（感知哈希）" Height="740" Width="1200"
+        WindowStartupLocation="CenterOwner"
+        Icon="/Assets/apple-touch-icon-180.png"
+        Closing="OnClosing">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 顶部控制 -->
+        <DockPanel Grid.Row="0">
+            <TextBlock Text="相似度阈值（汉明距离）：" VerticalAlignment="Center"/>
+            <Slider x:Name="ThresholdSlider" Minimum="0" Maximum="32" Value="10"
+                    Width="220" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding ElementName=ThresholdSlider, Path=Value, StringFormat={}{0:0}}"
+                       VerticalAlignment="Center" Margin="8,0"/>
+            <Button x:Name="AnalyzeBtn" Content="开始分析" Click="OnAnalyze" Padding="14,5"/>
+            <Button x:Name="CancelBtn" Content="取消" Click="OnCancel" IsEnabled="False" Padding="14,5" Margin="10,0,0,0"/>
+            <Button x:Name="DeleteAllBtn" Content="删除所有未勾选（移入回收站）" Click="OnDeleteAllUnchecked"
+                    IsEnabled="False" Padding="14,5" Margin="24,0,0,0"/>
+        </DockPanel>
+
+        <!-- 主体 -->
+        <Grid Grid.Row="1" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <DockPanel Grid.Column="0">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                    <Button x:Name="DeleteGroupBtn" Content="删除本组未勾选" Click="OnDeleteGroupUnchecked" Padding="8,3"/>
+                    <Button x:Name="IgnoreGroupBtn" Content="忽略此组" Click="OnIgnoreGroup" Padding="8,3" Margin="6,0,0,0"/>
+                </StackPanel>
+                <ListBox x:Name="GroupList" DisplayMemberPath="Summary"
+                         SelectionChanged="OnGroupSelected"
+                         PreviewMouseRightButtonDown="OnGroupRightClick">
+                    <ListBox.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="忽略此组" Click="OnIgnoreGroup"/>
+                            <MenuItem Header="删除本组未勾选" Click="OnDeleteGroupUnchecked"/>
+                        </ContextMenu>
+                    </ListBox.ContextMenu>
+                </ListBox>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch"/>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="200" MinHeight="80"/>
+                </Grid.RowDefinitions>
+
+                <ListView x:Name="EntryList" Grid.Row="0"
+                          SelectionChanged="OnEntrySelectionChanged"
+                          MouseDoubleClick="OnEntryDoubleClick">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="保留" Width="52">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsKeep}" HorizontalAlignment="Center"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="" Width="48">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Image Source="{Binding Thumbnail}" Width="40" Height="40" Stretch="Uniform" Margin="3"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="文件名" Width="190" DisplayMemberBinding="{Binding FileName}"/>
+                            <GridViewColumn Header="大小" Width="90" DisplayMemberBinding="{Binding DisplaySize}"/>
+                            <GridViewColumn Header="分辨率" Width="110" DisplayMemberBinding="{Binding Resolution}"/>
+                            <GridViewColumn Header="路径" Width="440" DisplayMemberBinding="{Binding FilePath}"/>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+
+                <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch"
+                              ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"/>
+
+                <Grid Grid.Row="2" MinHeight="80">
+                    <controls:ZoomPreview x:Name="PreviewImage"/>
+                    <TextBlock x:Name="PreviewText" Text="点击行查看大图；滚轮缩放、拖拽平移；双击行在资源管理器中定位"
+                               Foreground="{StaticResource FgDim}" HorizontalAlignment="Center"
+                               VerticalAlignment="Bottom" Margin="8"/>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- 底部进度 -->
+        <DockPanel Grid.Row="2" Margin="0,10,0,0">
+            <TextBlock x:Name="ProgressText" Text="就绪" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <ProgressBar x:Name="ProgressBar" Height="16"/>
+        </DockPanel>
+    </Grid>
+</Window>

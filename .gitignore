@@ -1,0 +1,13 @@
+# 构建产物
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# 发布包 / 压缩包（作为 GitHub Release 附件，不进入代码库）
+*.zip
+
+# 系统文件
+Thumbs.db
+Desktop.ini

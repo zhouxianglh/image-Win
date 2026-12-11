@@ -1,0 +1,20 @@
+<UserControl x:Class="ImageBrowser.Controls.ZoomPreview"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Background="#FF1E1E1E" ClipToBounds="True"
+            MouseWheel="OnWheel"
+            MouseLeftButtonDown="OnMouseDown"
+            MouseMove="OnMouseMove"
+            MouseLeftButtonUp="OnMouseUp">
+        <Grid ClipToBounds="True">
+            <Image x:Name="Img" Stretch="Uniform" RenderTransformOrigin="0.5,0.5">
+                <Image.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="Scale" ScaleX="1" ScaleY="1"/>
+                        <TranslateTransform x:Name="Pan" X="0" Y="0"/>
+                    </TransformGroup>
+                </Image.RenderTransform>
+            </Image>
+        </Grid>
+    </Border>
+</UserControl>

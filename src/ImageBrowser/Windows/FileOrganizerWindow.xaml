@@ -1,0 +1,67 @@
+<Window x:Class="ImageBrowser.Windows.FileOrganizerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="文件整理" Height="680" Width="1000"
+        WindowStartupLocation="CenterOwner"
+        Icon="/Assets/apple-touch-icon-180.png"
+        Closing="OnClosing">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 目录选择 -->
+        <DockPanel Grid.Row="0">
+            <Button Content="选择目录" Click="OnBrowse" DockPanel.Dock="Left" Padding="10,4"/>
+            <Button Content="扫描" Click="OnScan" DockPanel.Dock="Right" Padding="14,4" Margin="10,0,0,0"/>
+            <TextBox x:Name="FolderBox" Margin="10,0,0,0"/>
+        </DockPanel>
+
+        <!-- 说明 -->
+        <TextBlock Grid.Row="1" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource FgDim}"
+                   Text="对所选目录下的所有文件（隐藏文件、快捷方式/链接文件、以及已符合命名格式的文件除外）：① 按文件字节哈希（SHA-256）删除内容重复的项（移入回收站）；② 剩余文件统一重命名为「YYYYMMDDHH-四位流水号.后缀」，时间取文件创建时间与最后修改时间中较早的一个，重名自动顺延。勾选「跳过」列可跳过对应文件；webp 文件仅把后缀改为 jpg，不做格式转换。"/>
+
+        <!-- 摘要 -->
+        <TextBlock x:Name="SummaryText" Grid.Row="2" Margin="0,8,0,0" TextWrapping="Wrap"
+                   Foreground="{StaticResource Accent}"/>
+
+        <!-- 结果列表 -->
+        <ListView x:Name="ResultList" Grid.Row="3" Margin="0,10,0,0">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="跳过" Width="50">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsSkip, Mode=TwoWay}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          ToolTip="勾选后跳过该文件（不删除、不重命名）"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="状态" Width="100" DisplayMemberBinding="{Binding Status}"/>
+                    <GridViewColumn Header="原文件名" Width="200" DisplayMemberBinding="{Binding FileName}"/>
+                    <GridViewColumn Header="新文件名" Width="200" DisplayMemberBinding="{Binding NewFileName}"/>
+                    <GridViewColumn Header="大小" Width="90" DisplayMemberBinding="{Binding DisplaySize}"/>
+                    <GridViewColumn Header="路径" Width="280" DisplayMemberBinding="{Binding FilePath}"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+
+        <!-- 进度 -->
+        <DockPanel Grid.Row="4" Margin="0,10,0,0">
+            <TextBlock x:Name="ProgressText" Text="就绪" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <ProgressBar x:Name="ProgressBar" Height="16"/>
+        </DockPanel>
+
+        <!-- 执行 -->
+        <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,12,0,0">
+            <Button x:Name="ExecuteBtn" Content="执行整理（删除重复 + 重命名）" Click="OnExecute"
+                    IsEnabled="False" Padding="14,6"/>
+        </StackPanel>
+    </Grid>
+</Window>
