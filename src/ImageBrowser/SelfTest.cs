@@ -164,17 +164,19 @@ public static class SelfTest
                 sb.AppendLine("RecycleBin delete OK");
             }
 
-            // 文件整理：全类型支持 + 去重 + 最早时间重命名 + 隐藏/链接/已符合格式排除 + 跳过 + 重名避让 + webp 后缀
+            // 文件整理：全类型支持 + 去重 + 最早时间重命名 + 隐藏/链接/已符合格式排除 + 跳过 + 重名避让 + webp/jfif 后缀
             var orgDir = Path.Combine(dir, "organize");
             Directory.CreateDirectory(orgDir);
 
             var dup1 = Path.Combine(orgDir, "a.jpg");
             var dup2 = Path.Combine(orgDir, "b.jpg");   // 与 a.jpg 内容相同 -> 重复
             var webp = Path.Combine(orgDir, "c.webp");
+            var jfif = Path.Combine(orgDir, "d.jfif");
             var txt = Path.Combine(orgDir, "notes.txt"); // 非图片文件也应参与
             File.WriteAllBytes(dup1, new byte[] { 1, 2, 3, 4, 5 });
             File.WriteAllBytes(dup2, new byte[] { 1, 2, 3, 4, 5 });
             File.WriteAllBytes(webp, new byte[] { 9, 9, 9 });
+            File.WriteAllBytes(jfif, new byte[] { 5, 5, 5 });
             File.WriteAllBytes(txt, new byte[] { 7, 8, 9 });
 
             // webp 创建时间早于修改时间 -> 前缀取较早的创建时间；同时预置一个会与首个目标名冲突的文件
@@ -183,6 +185,13 @@ public static class SelfTest
             File.SetLastWriteTime(webp, oldCreate.AddDays(1));
             var clash = Path.Combine(orgDir, "2022050607-0001.jpg");
             File.WriteAllBytes(clash, new byte[] { 0 });
+
+            // 已符合命名格式、但后缀为 jfif 的文件仍应列出并改为 jpg（仅改后缀不转码）
+            var conformingJfif = Path.Combine(orgDir, "2026042408-0001.jfif");
+            File.WriteAllBytes(conformingJfif, new byte[] { 4, 4, 4 });
+            var jfifConformTime = new DateTime(2022, 5, 6, 7, 9, 0);
+            File.SetCreationTime(conformingJfif, jfifConformTime);
+            File.SetLastWriteTime(conformingJfif, jfifConformTime);
 
             // 不应参与整理的文件：隐藏文件、快捷方式
             var hidden = Path.Combine(orgDir, "secret.bin");
@@ -196,20 +205,27 @@ public static class SelfTest
             var pathsInList = orgItems.Select(x => x.FilePath).ToList();
             var excludedOk = !pathsInList.Contains(clash) && !pathsInList.Contains(hidden) && !pathsInList.Contains(link);
             var dupCount = orgItems.Count(x => x.Status == "删除（重复）");     // b.jpg -> 1
-            var keepers = orgItems.Where(x => x.Status == "重命名").ToList();  // a.jpg / c.webp / notes.txt -> 3
-            var webpItem = keepers.FirstOrDefault(x => x.FilePath.EndsWith(".webp", StringComparison.OrdinalIgnoreCase));
-            var txtItem = keepers.FirstOrDefault(x => x.FilePath.EndsWith(".txt", StringComparison.OrdinalIgnoreCase));
+            var keepers = orgItems.Where(x => x.Status == "重命名").ToList();  // a.jpg / c.webp / d.jfif / notes.txt / 2026042408-0001.jfif -> 5
+            var webpItem = keepers.FirstOrDefault(x => x.FilePath == webp);
+            var jfifItem = keepers.FirstOrDefault(x => x.FilePath == jfif);
+            var txtItem = keepers.FirstOrDefault(x => x.FilePath == txt);
+            var conformingJfifItem = keepers.FirstOrDefault(x => x.FilePath == conformingJfif);
             var nameOk = webpItem != null &&
                          System.Text.RegularExpressions.Regex.IsMatch(webpItem.NewFileName, @"^\d{10}-\d{4}\.jpg$");
             var timePrefixOk = webpItem != null && webpItem.NewFileName.StartsWith("2022050607", StringComparison.Ordinal);
             // clash 已占用 2022050607-0001.jpg，webp 应顺延到 0002
             var clashOk = webpItem != null && webpItem.NewFileName == "2022050607-0002.jpg";
             var txtKeptOk = txtItem != null && !string.IsNullOrEmpty(txtItem.NewFileName);
+            var jfifOk = jfifItem != null &&
+                         System.Text.RegularExpressions.Regex.IsMatch(jfifItem.NewFileName, @"^\d{10}-\d{4}\.jpg$");
+            // 已符合命名格式的 jfif：应列出，且重命名为 .jpg（前缀取较早时间 2022050607，0001 被 clash 占用、0002 归 webp）
+            var conformingJfifOk = conformingJfifItem != null &&
+                                   conformingJfifItem.NewFileName == "2022050607-0003.jpg";
 
-            if (!excludedOk || dupCount != 1 || keepers.Count != 3 || !nameOk || !timePrefixOk || !clashOk || !txtKeptOk)
+            if (!excludedOk || dupCount != 1 || keepers.Count != 5 || !nameOk || !timePrefixOk || !clashOk || !jfifOk || !conformingJfifOk || !txtKeptOk)
             {
                 ok = false;
-                sb.AppendLine($"FAIL: FileOrganizer scan (excludedOk={excludedOk}, dup={dupCount}, keepers={keepers.Count}, nameOk={nameOk}, timePrefixOk={timePrefixOk}, clashOk={clashOk}, txtKeptOk={txtKeptOk}, webp={webpItem?.NewFileName})");
+                sb.AppendLine($"FAIL: FileOrganizer scan (excludedOk={excludedOk}, dup={dupCount}, keepers={keepers.Count}, nameOk={nameOk}, timePrefixOk={timePrefixOk}, clashOk={clashOk}, jfifOk={jfifOk}, conformingJfifOk={conformingJfifOk}, txtKeptOk={txtKeptOk}, webp={webpItem?.NewFileName}, jfif={jfifItem?.NewFileName}, conformingJfif={conformingJfifItem?.NewFileName})");
             }
             else
             {
@@ -218,8 +234,8 @@ public static class SelfTest
                 var (del, ren, fail) = FileOrganizer.Execute(orgItems);
                 var remaining = Directory.GetFiles(orgDir).Length;
                 var webpStillThere = File.Exists(webp);
-                // 删除 1 个重复(b.jpg)、重命名 2 个(a.jpg, notes.txt)；clash/hidden/link 不动，webp 因跳过不动
-                if (del != 1 || ren != 2 || fail != 0 || !webpStillThere || remaining != 6)
+                // 删除 1 个重复(b.jpg)、重命名 4 个(a.jpg, notes.txt, d.jfif, 2026042408-0001.jfif)；clash/hidden/link 不动，webp 因跳过不动
+                if (del != 1 || ren != 4 || fail != 0 || !webpStillThere || remaining != 8)
                 {
                     ok = false;
                     sb.AppendLine($"FAIL: FileOrganizer execute (del={del}, ren={ren}, fail={fail}, webpStill={webpStillThere}, remaining={remaining})");

@@ -13,7 +13,7 @@
                 <Border Width="{Binding ThumbSize, RelativeSource={RelativeSource AncestorType=Window}}"
                         Height="{Binding ThumbSize, RelativeSource={RelativeSource AncestorType=Window}}"
                         Background="{StaticResource Control}" BorderBrush="{StaticResource Border}"
-                        BorderThickness="1" HorizontalAlignment="Center">
+                        BorderThickness="1" CornerRadius="4" HorizontalAlignment="Center">
                     <Image Source="{Binding Thumbnail}" Margin="4" Stretch="Uniform"/>
                 </Border>
                 <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" TextAlignment="Center"
@@ -25,7 +25,7 @@
         <DataTemplate x:Key="SmallIconTemplate" x:Shared="False">
             <StackPanel Width="72" Margin="4" HorizontalAlignment="Center">
                 <Border Width="48" Height="48" Background="{StaticResource Control}"
-                        BorderBrush="{StaticResource Border}" BorderThickness="1" HorizontalAlignment="Center">
+                        BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="4" HorizontalAlignment="Center">
                     <Image Source="{Binding Thumbnail}" Width="44" Height="44" Stretch="Uniform"/>
                 </Border>
                 <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" TextAlignment="Center"
@@ -56,7 +56,8 @@
         </Grid.RowDefinitions>
 
         <!-- 顶部工具栏 -->
-        <Border Grid.Row="0" Background="{StaticResource Panel}" Padding="6,5">
+        <Border Grid.Row="0" Background="{StaticResource Panel}" Padding="8,7"
+                BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
             <WrapPanel>
                 <Button Content="打开文件夹" Click="OnOpenFolder"/>
                 <TextBox x:Name="FolderBox" Width="300" Margin="6,0" VerticalAlignment="Center"
@@ -151,23 +152,37 @@
 
             <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch"/>
 
-            <Grid Grid.Column="2">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <controls:ZoomPreview x:Name="PreviewImage" Grid.Row="0"/>
-                <TextBlock x:Name="InfoText" Grid.Row="1" Padding="10,6"
-                           Text="请选择图片（Ctrl/Shift 可多选；滚轮缩放、拖拽平移）"
-                           Foreground="{StaticResource FgDim}" TextTrimming="CharacterEllipsis"/>
-            </Grid>
+            <Border Grid.Column="2" Background="{StaticResource Bg}"
+                    BorderBrush="{StaticResource Border}" BorderThickness="1,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <controls:ZoomPreview x:Name="PreviewImage" Grid.Row="0"/>
+                    <Border Grid.Row="1" Background="{StaticResource Panel}"
+                            BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="10,7">
+                        <DockPanel>
+                            <Button x:Name="BgToggleBtn" Content="白色背景" DockPanel.Dock="Right"
+                                    Click="OnTogglePreviewBackground" Margin="14,0,0,0" Padding="10,2"
+                                    VerticalAlignment="Center"/>
+                            <TextBlock x:Name="InfoText" VerticalAlignment="Center"
+                                       Text="请选择图片（Ctrl/Shift 可多选；滚轮缩放、拖拽平移）"
+                                       Foreground="{StaticResource FgDim}" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Border>
         </Grid>
 
         <!-- 状态栏 -->
-        <StatusBar Grid.Row="2">
-            <StatusBarItem>
-                <TextBlock x:Name="StatusText" Text="就绪"/>
-            </StatusBarItem>
-        </StatusBar>
+        <Border Grid.Row="2" Background="{StaticResource Panel}"
+                BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
+            <StatusBar Background="Transparent">
+                <StatusBarItem>
+                    <TextBlock x:Name="StatusText" Text="就绪"/>
+                </StatusBarItem>
+            </StatusBar>
+        </Border>
     </Grid>
 </Window>

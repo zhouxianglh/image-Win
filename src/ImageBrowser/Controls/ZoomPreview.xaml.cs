@@ -29,6 +29,18 @@ public partial class ZoomPreview : UserControl
         Pan.X = Pan.Y = 0;
     }
 
+    /// <summary>预览背景是否为浅色（白色）。默认深色。</summary>
+    public bool IsLightBackground { get; private set; }
+
+    /// <summary>在深色 / 浅色背景之间切换，便于查看透明 PNG 上的深色内容。</summary>
+    public void ToggleBackground()
+    {
+        IsLightBackground = !IsLightBackground;
+        Root.Background = IsLightBackground
+            ? new SolidColorBrush(Colors.White)
+            : (Brush)FindResource("Bg");
+    }
+
     private void OnWheel(object sender, MouseWheelEventArgs e)
     {
         var factor = e.Delta > 0 ? 1.1 : 1.0 / 1.1;

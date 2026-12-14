@@ -466,6 +466,12 @@ public partial class MainWindow : Window
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
+
+    private void OnTogglePreviewBackground(object sender, RoutedEventArgs e)
+    {
+        PreviewImage.ToggleBackground();
+        BgToggleBtn.Content = PreviewImage.IsLightBackground ? "黑色背景" : "白色背景";
+    }
 }
 
 /// <summary>自然排序：文件名中的数字按数值比较（img2 &lt; img10）。</summary>

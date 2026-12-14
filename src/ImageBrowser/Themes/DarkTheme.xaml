@@ -2,19 +2,22 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- 配色 -->
-    <SolidColorBrush x:Key="Bg" Color="#FF1E1E1E"/>
-    <SolidColorBrush x:Key="Panel" Color="#FF252526"/>
-    <SolidColorBrush x:Key="Control" Color="#FF2D2D30"/>
-    <SolidColorBrush x:Key="ControlHover" Color="#FF3E3E42"/>
-    <SolidColorBrush x:Key="Border" Color="#FF3F3F46"/>
-    <SolidColorBrush x:Key="Fg" Color="#FFE8E8E8"/>
-    <SolidColorBrush x:Key="FgDim" Color="#FFA0A0A0"/>
-    <SolidColorBrush x:Key="Accent" Color="#FF0E639C"/>
-    <SolidColorBrush x:Key="AccentHover" Color="#FF1177BB"/>
-    <SolidColorBrush x:Key="Selection" Color="#FF264F78"/>
+    <SolidColorBrush x:Key="Bg" Color="#FF1B1B1D"/>
+    <SolidColorBrush x:Key="Panel" Color="#FF232327"/>
+    <SolidColorBrush x:Key="Control" Color="#FF2B2B2F"/>
+    <SolidColorBrush x:Key="ControlHover" Color="#FF36363C"/>
+    <SolidColorBrush x:Key="Border" Color="#FF3B3B42"/>
+    <SolidColorBrush x:Key="Fg" Color="#FFEAEAEA"/>
+    <SolidColorBrush x:Key="FgDim" Color="#FF9E9E9E"/>
+    <SolidColorBrush x:Key="Accent" Color="#FF2D7DD2"/>
+    <SolidColorBrush x:Key="AccentHover" Color="#FF3E8FE0"/>
+    <SolidColorBrush x:Key="Selection" Color="#FF2E5A88"/>
+    <SolidColorBrush x:Key="ItemHover" Color="#FF34343B"/>
+    <SolidColorBrush x:Key="ItemSelected" Color="#FF2E5A88"/>
+    <SolidColorBrush x:Key="ItemSelectedInactive" Color="#FF2F3238"/>
 
     <!-- 覆盖系统配色，让未自定义模板的控件（列表项选中态等）也变深色 -->
-    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#FF264F78"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#FF2E5A88"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#FF2D2D30"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#FFE8E8E8"/>
@@ -44,6 +47,20 @@
         <Setter Property="Background" Value="{StaticResource Control}"/>
         <Setter Property="Foreground" Value="{StaticResource Fg}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.5" Color="Black"/>
+                        </Border.Effect>
+                        <ContentPresenter/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style TargetType="GridSplitter">
         <Setter Property="Background" Value="{StaticResource Border}"/>
@@ -61,7 +78,7 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="bd" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="2">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
                                           RecognizesAccessKey="True"/>
                     </Border>
@@ -99,7 +116,7 @@
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" Background="Transparent">
                         <Border x:Name="box" Width="16" Height="16" Background="{StaticResource Control}"
-                                BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="2">
+                                BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="3">
                             <Path x:Name="check" Data="M 3,8 L 7,12 L 13,4" Stroke="{StaticResource Fg}"
                                   StrokeThickness="2" Visibility="Collapsed"/>
                         </Border>
@@ -155,7 +172,7 @@
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
                                     <Border x:Name="bd" Background="{StaticResource Control}"
-                                            BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="2"/>
+                                            BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="4"/>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
                                             <Setter TargetName="bd" Property="Background" Value="{StaticResource ControlHover}"/>
@@ -173,7 +190,7 @@
                         <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom"
                                AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
                             <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}"
-                                    BorderThickness="1" CornerRadius="2"
+                                    BorderThickness="1" CornerRadius="4"
                                     MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
                                 <ScrollViewer>
                                     <ItemsPresenter/>
@@ -231,10 +248,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#FF3A3A40"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource ItemHover}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#FF2E4057"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource ItemSelected}"/>
                             <Setter Property="Foreground" Value="#FFFFFFFF"/>
                         </Trigger>
                         <MultiTrigger>
@@ -242,7 +259,7 @@
                                 <Condition Property="IsSelected" Value="True"/>
                                 <Condition Property="Selector.IsSelectionActive" Value="False"/>
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Bd" Property="Background" Value="#FF33333A"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource ItemSelectedInactive}"/>
                         </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -276,10 +293,10 @@
                             <Setter TargetName="PART_Content" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#FF3A3A40"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource ItemHover}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#FF2E4057"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource ItemSelected}"/>
                             <Setter Property="Foreground" Value="#FFFFFFFF"/>
                         </Trigger>
                         <MultiTrigger>
@@ -287,7 +304,7 @@
                                 <Condition Property="IsSelected" Value="True"/>
                                 <Condition Property="Selector.IsSelectionActive" Value="False"/>
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Bd" Property="Background" Value="#FF33333A"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource ItemSelectedInactive}"/>
                         </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -328,7 +345,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
                     <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource Border}"
-                            BorderThickness="1" CornerRadius="2">
+                            BorderThickness="1" CornerRadius="4" Padding="2">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.45" Color="Black"/>
+                        </Border.Effect>
                         <ItemsPresenter/>
                     </Border>
                 </ControlTemplate>
@@ -360,7 +380,7 @@
                         <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
                                Placement="Right" AllowsTransparency="True" Focusable="False">
                             <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}"
-                                    BorderThickness="1" CornerRadius="2">
+                                    BorderThickness="1" CornerRadius="4">
                                 <ItemsPresenter/>
                             </Border>
                         </Popup>

@@ -20,6 +20,12 @@ public static class FileOrganizer
         ".lnk", ".url"
     };
 
+    /// <summary>仅把后缀改为 jpg、不做转码的扩展名。</summary>
+    private static readonly HashSet<string> RenameToJpgExts = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".webp", ".jfif"
+    };
+
     /// <summary>该文件是否参与整理：排除隐藏文件、链接文件、以及已符合命名格式的文件。</summary>
     public static bool ShouldProcess(string path)
     {
@@ -29,7 +35,11 @@ public static class FileOrganizer
             if ((attrs & FileAttributes.Hidden) != 0) return false;          // 隐藏文件
             if ((attrs & FileAttributes.ReparsePoint) != 0) return false;    // 符号链接 / 目录联接
             if (LinkExts.Contains(Path.GetExtension(path))) return false;    // 快捷方式 / 网址链接
-            if (ConformingName.IsMatch(Path.GetFileName(path))) return false; // 已符合命名格式
+            if (ConformingName.IsMatch(Path.GetFileName(path)))
+            {
+                // 已符合 YYYYMMDDHH-四位流水号.后缀；但 jfif/webp 仍需改后缀为 jpg，因此继续参与整理
+                return RenameToJpgExts.Contains(Path.GetExtension(path));
+            }
             return true;
         }
         catch
@@ -98,7 +108,7 @@ public static class FileOrganizer
             }
         }
 
-        // 统一重命名：YYYYMMDDHH-四位流水号.后缀（webp 仅改后缀为 jpg，不转码）
+        // 统一重命名：YYYYMMDDHH-四位流水号.后缀（webp/jfif 仅改后缀为 jpg，不转码）
         // 时间前缀取文件「创建时间 / 最后修改时间」中较早的一个；目标名冲突时自动顺延流水号
         var seq = 1;
         foreach (var k in keepers
@@ -106,7 +116,7 @@ public static class FileOrganizer
                      .ThenBy(x => x.FileName, StringComparer.OrdinalIgnoreCase))
         {
             var ext = Path.GetExtension(k.FilePath).ToLowerInvariant();
-            if (ext == ".webp") ext = ".jpg";
+            if (RenameToJpgExts.Contains(ext)) ext = ".jpg";
             var prefix = EarliestTime(k.FilePath).ToString("yyyyMMddHH");
 
             string name;
