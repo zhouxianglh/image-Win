@@ -1,13 +1,23 @@
-# 构建产物
-bin/
-obj/
-.vs/
-*.user
-*.suo
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/schemas/
 
-# 发布包 / 压缩包（作为 GitHub Release 附件，不进入代码库）
+# Node
+node_modules/
+
+# 构建产物与临时文件
 *.zip
+*.pdb
 
-# 系统文件
+# 调试截图
+/ui_smoke.png
+/repro_webp.png
+/fix_verify.png
+
+# 系统 / IDE
+.vs/
+.vscode/
 Thumbs.db
 Desktop.ini
+*.user
+*.suo

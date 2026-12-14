@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>图片浏览器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 菜单栏 -->
+  <div id="menubar">
+    <div class="menu-item" data-menu="file">文件</div>
+    <div class="menu-item" data-menu="view">视图</div>
+    <div class="menu-item" data-menu="tools">工具</div>
+    <div class="menu-item" data-menu="help">帮助</div>
+    <div class="app-title">图片浏览器 · Tauri</div>
+  </div>
+
+  <!-- 选项栏 -->
+  <div id="optionsbar">
+    <button id="btnOpen" class="primary">打开文件夹</button>
+    <input type="text" id="folderBox" placeholder="输入或选择图片文件夹路径，回车加载" spellcheck="false" />
+    <button id="btnRefresh">刷新</button>
+    <label class="opt-label"><input type="checkbox" id="recursiveBox" /> 含子文件夹</label>
+    <div class="opt-sep"></div>
+    <button class="view-btn" id="viewBig" title="大图标">
+      <svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+    </button>
+    <button class="view-btn" id="viewSmall" title="小图标">
+      <svg viewBox="0 0 16 16"><rect x="1" y="2" width="3" height="3"/><rect x="6" y="2.5" width="9" height="2"/><rect x="1" y="7" width="3" height="3"/><rect x="6" y="7.5" width="9" height="2"/><rect x="1" y="12" width="3" height="3"/><rect x="6" y="12.5" width="9" height="2"/></svg>
+    </button>
+    <button class="view-btn" id="viewDetail" title="详细">
+      <svg viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="2"/><rect x="1" y="6" width="14" height="1.4"/><rect x="1" y="9.5" width="14" height="1.4"/><rect x="1" y="13" width="14" height="1.4"/></svg>
+    </button>
+    <div class="opt-sep"></div>
+    <button id="btnBatch">压缩/转换</button>
+    <button id="btnSimilar">相似图片</button>
+    <button id="btnOrganize">文件整理</button>
+    <button id="btnDelete" class="danger">删除</button>
+    <div class="opt-sep"></div>
+    <button id="btnAssoc" title="注册为系统图片查看器候选">设置系统默认</button>
+  </div>
+
+  <!-- 主区 -->
+  <div id="main">
+    <div id="leftPanel">
+      <div class="panel-head"><span>图片</span><span id="countLabel"></span></div>
+      <div id="listWrap" tabindex="0">
+        <div id="imageList"></div>
+      </div>
+      <div id="sizeBar">
+        <svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="1" fill="none" stroke="#9a9a9a" stroke-width="1.6"/><circle cx="6" cy="6" r="1.6"/><path d="M3 12l4-4 2 2 3-3 1 1v4z"/></svg>
+        <input type="range" id="sizeSlider" min="64" max="288" step="8" value="128" />
+        <span id="sizeVal">128</span>
+      </div>
+    </div>
+    <div id="splitter"></div>
+    <div id="rightPanel">
+      <div id="canvas">
+        <img id="previewImg" style="display:none" alt="" />
+        <div class="empty-hint" id="emptyHint">打开文件夹开始浏览 · 滚轮缩放 · 拖拽平移</div>
+        <div id="zoomLabel" style="display:none">100%</div>
+      </div>
+      <div id="infoBar">
+        <span id="infoText">请选择图片（Ctrl/Shift 可多选）</span>
+        <button id="bgToggle" title="切换预览背景，便于查看透明图片">白色背景</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 状态栏 -->
+  <div id="statusbar">
+    <span id="statusLeft">就绪</span>
+    <span id="statusMsg"></span>
+  </div>
+
+  <div id="modalRoot"></div>
+
+  <script src="app.js"></script>
+  <script src="dialogs.js"></script>
+</body>
+</html>
